@@ -70,6 +70,9 @@
   var NAMES = { pdfv1: 'Jahresplan Monate untereinander', pdfv2: 'Jahresplan Monate nebeneinander' };
   function num(k){ var v = q.get(k); return /^\d{1,4}$/.test(v || '') ? v : null; }
   var fiber = num('fiber'), team = num('team'), year = num('year');
+  // Nur gültige Abteilungen/Teams (wie auf dem Server): Fiber 1-2, Team 1-4
+  if (fiber !== '1' && fiber !== '2') fiber = null;
+  if (!/^[1-4]$/.test(team || '')) team = null;
 
   var bar = document.getElementById('bar');
   var titleEl = document.getElementById('title');
