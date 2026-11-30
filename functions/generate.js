@@ -1,4 +1,4 @@
-import { clampAllowedYear, parseIntParam, statsInc } from "./_common.js";
+import { clampAllowedYear, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, statsInc } from "./_common.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -9,6 +9,12 @@ export async function onRequestGet({ request, env }) {
 
   if (!fiber || !team || !year) {
     return new Response(JSON.stringify({ error: "Missing params: fiber, team, year" }), {
+      status: 400, headers: { "content-type":"application/json; charset=utf-8" }
+    });
+  }
+
+  if (!isValidFiberTeam(fiber, team)) {
+    return new Response(JSON.stringify({ error: FIBER_TEAM_ERROR }), {
       status: 400, headers: { "content-type":"application/json; charset=utf-8" }
     });
   }

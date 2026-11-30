@@ -1,5 +1,5 @@
 
-import { clampAllowedYear, parseIntParam, shiftForDate, getFerienSetForYear, isFerien, getFeiertageSetForYear, isHoliday, TEL, statsInc } from "./_common.js";
+import { clampAllowedYear, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, shiftForDate, getFerienSetForYear, isFerien, getFeiertageSetForYear, isHoliday, TEL, statsInc } from "./_common.js";
 
 const SHIFT_COLORS = { "F": "#ffff00", "S": "#ff0000", "N": "#00b0f0" };
 const HOLIDAY_BG = "#ffc8c8";
@@ -165,6 +165,7 @@ export async function onRequestGet({ request, env }) {
   const dl = url.searchParams.get("dl");
   const nostat = url.searchParams.get("nostat") === "1"; // Anzeige in der Zwischenseite zaehlt nicht mit
 if (!fiber || !team || !year) return new Response("Missing params: fiber, team, year", { status: 400 });
+  if (!isValidFiberTeam(fiber, team)) return new Response(FIBER_TEAM_ERROR, { status: 400, headers: { "content-type": "text/plain; charset=utf-8" } });
 
   const yr = clampAllowedYear(year);
   if (!yr.ok) return new Response(`year muss ${yr.minYear} bis ${yr.maxYear} sein`, { status: 400 });

@@ -1,4 +1,4 @@
-import { clampAllowedYear, parseIntParam, logStatsEvent } from "./_common.js";
+import { clampAllowedYear, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, logStatsEvent } from "./_common.js";
 
 function colMap(ev){
   if (ev === "pdfv1") return ["pdfv1_count", "last_pdfv1_ts"];
@@ -19,6 +19,7 @@ export async function onRequest({ request, env }) {
     const team  = parseIntParam(url, "team");
     const year  = parseIntParam(url, "year");
     if (!fiber || !team || !year) return new Response("Missing params: fiber, team, year", { status: 400 });
+    if (!isValidFiberTeam(fiber, team)) return new Response(FIBER_TEAM_ERROR, { status: 400, headers: { "content-type": "text/plain; charset=utf-8" } });
 
     const yr = clampAllowedYear(year);
     if (!yr.ok) return new Response(`year muss ${yr.minYear} bis ${yr.maxYear} sein`, { status: 400 });

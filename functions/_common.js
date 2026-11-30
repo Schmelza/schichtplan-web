@@ -15,6 +15,15 @@ const TEL = {
   }
 };
 
+// Erlaubte Abteilungen und Teams. Alles andere wird abgelehnt (sonst entstehen leere Pläne
+// und Fantasie-Einträge in der Statistik).
+const ALLOWED_FIBERS = [1, 2];
+const ALLOWED_TEAMS = [1, 2, 3, 4];
+const FIBER_TEAM_ERROR = "Ungültige Abteilung oder Team. Erlaubt: Fiber 1-2 und Team 1-4.";
+function isValidFiberTeam(fiber, team) {
+  return ALLOWED_FIBERS.includes(fiber) && ALLOWED_TEAMS.includes(team);
+}
+
 function parseIntParam(url, key) {
   const v = url.searchParams.get(key);
   const n = Number(v);
@@ -338,7 +347,7 @@ async function statsInc(db, { fiber, team, year, kind }){
 }
 
 export {
-  MIN_YEAR, TEL, parseIntParam, clampAllowedYear, currentBerlinYear, shiftForDate,
+  MIN_YEAR, TEL, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, clampAllowedYear, currentBerlinYear, shiftForDate,
   isHolidayRLP, getFerienSetForYear, isFerien, getFeiertageSetForYear, isHoliday, teamLabel, safeHtml,
   ensureStatsSchema, statsInc, logStatsEvent
 };

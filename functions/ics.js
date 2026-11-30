@@ -1,4 +1,4 @@
-import { MIN_YEAR, clampAllowedYear, parseIntParam, shiftForDate } from "./_common.js";
+import { MIN_YEAR, clampAllowedYear, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, shiftForDate } from "./_common.js";
 
 function pad(n){ return String(n).padStart(2,'0'); }
 function fmtDT(dt){ // liest die UTC-Komponenten eines Date-Objekts (als reine Wanduhr-Zahlen genutzt)
@@ -54,6 +54,7 @@ export async function onRequestGet({ request, env }) {
   if (!fiber || !team || !year) {
     return new Response("Missing params: fiber, team, year", { status: 400 });
   }
+  if (!isValidFiberTeam(fiber, team)) return new Response(FIBER_TEAM_ERROR, { status: 400, headers: { "content-type": "text/plain; charset=utf-8" } });
 
   // Kalender-Abos fuer vergangene Jahre muessen weiter erreichbar bleiben, sonst
   // bekommen bestehende Abos nach dem Jahreswechsel einen Fehler. Deshalb gilt
