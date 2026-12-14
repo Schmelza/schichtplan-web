@@ -1,8 +1,9 @@
-import { clampAllowedYear, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, logStatsEvent } from "./_common.js";
+import { clampAllowedYear, parseIntParam, isValidFiberTeam, FIBER_TEAM_ERROR, ensureStatsSchema, logStatsEvent } from "./_common.js";
 
 function colMap(ev){
   if (ev === "pdfv1") return ["pdfv1_count", "last_pdfv1_ts"];
   if (ev === "pdfv2") return ["pdfv2_count", "last_pdfv2_ts"];
+  if (ev === "pdfv3") return ["pdfv3_count", "last_pdfv3_ts"];
   if (ev === "ics")   return ["ics_count",   "last_ics_ts"];
   return null;
 }
@@ -26,6 +27,9 @@ export async function onRequest({ request, env }) {
 
     const nowIso = new Date().toISOString();
     const [countCol, tsCol] = cols;
+
+    // Neue Spalten (z.B. für PDF v3) anlegen, falls es sie noch nicht gibt
+    try { await ensureStatsSchema(env.STATS_DB); } catch (_) {}
 
     await env.STATS_DB.prepare(`
       INSERT INTO stats (fiber, team, year, count, last_ts, ${countCol}, ${tsCol})

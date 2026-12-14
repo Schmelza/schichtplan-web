@@ -280,6 +280,8 @@ async function ensureStatsSchema(db){
     "ALTER TABLE stats ADD COLUMN last_pdfv1_ts TEXT",
     "ALTER TABLE stats ADD COLUMN pdfv2_count INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE stats ADD COLUMN last_pdfv2_ts TEXT",
+    "ALTER TABLE stats ADD COLUMN pdfv3_count INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE stats ADD COLUMN last_pdfv3_ts TEXT",
   ];
   for (const sql of alters){
     try { await db.exec(sql + ";"); } catch (_) { /* ignore duplicate-column errors */ }
@@ -306,7 +308,7 @@ async function logStatsEvent(db, { fiber, team, year, kind, ts }){
 }
 
 async function statsInc(db, { fiber, team, year, kind }){
-  // kind: 'generate' | 'ics' | 'pdfv1' | 'pdfv2'
+  // kind: 'generate' | 'ics' | 'pdfv1' | 'pdfv2' | 'pdfv3'
   if (!db) return;
   await ensureStatsSchema(db);
 
@@ -326,6 +328,7 @@ async function statsInc(db, { fiber, team, year, kind }){
     ics:   { c: "ics_count",   t: "last_ics_ts" },
     pdfv1: { c: "pdfv1_count", t: "last_pdfv1_ts" },
     pdfv2: { c: "pdfv2_count", t: "last_pdfv2_ts" },
+    pdfv3: { c: "pdfv3_count", t: "last_pdfv3_ts" },
   };
   const m = map[kind];
   if (!m) return;

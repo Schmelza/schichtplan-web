@@ -1,3 +1,5 @@
+import { ensureStatsSchema } from "./_common.js";
+
 function esc(s){
   return String(s ?? "")
     .replaceAll("&","&amp;")
@@ -90,11 +92,14 @@ export async function onRequestGet({ request, env }) {
 
 
   let rows = [];
+  // Neue Spalten (PDF v3) anlegen, falls es sie noch nicht gibt, bevor gelesen wird
+  try { await ensureStatsSchema(env.STATS_DB); } catch (_) {}
   try {    const res = await env.STATS_DB.prepare(`
       SELECT fiber, team, year, count, last_ts,
              ics_count, last_ics_ts,
              pdfv1_count, last_pdfv1_ts,
-             pdfv2_count, last_pdfv2_ts
+             pdfv2_count, last_pdfv2_ts,
+             pdfv3_count, last_pdfv3_ts
       FROM stats
       ORDER BY
         CASE WHEN last_ts IS NULL THEN 1 ELSE 0 END,
@@ -114,6 +119,7 @@ export async function onRequestGet({ request, env }) {
     { key: "last_ics_ts",   label: "ICS" },
     { key: "last_pdfv1_ts", label: "PDF v1" },
     { key: "last_pdfv2_ts", label: "PDF v2" },
+    { key: "last_pdfv3_ts", label: "PDF v3" },
   ];
   let latest = null;
   rows.forEach((r, i) => {
@@ -134,6 +140,7 @@ export async function onRequestGet({ request, env }) {
     const lastIcs  = r.last_ics_ts  ? new Date(r.last_ics_ts).toLocaleString("de-DE", { timeZone: "Europe/Berlin" }) : "-";
     const lastP1   = r.last_pdfv1_ts ? new Date(r.last_pdfv1_ts).toLocaleString("de-DE", { timeZone: "Europe/Berlin" }) : "-";
     const lastP2   = r.last_pdfv2_ts ? new Date(r.last_pdfv2_ts).toLocaleString("de-DE", { timeZone: "Europe/Berlin" }) : "-";
+    const lastP3   = r.last_pdfv3_ts ? new Date(r.last_pdfv3_ts).toLocaleString("de-DE", { timeZone: "Europe/Berlin" }) : "-";
     const rowCls = (latest && latest.i === i) ? ' class="latest-row"' : "";
     const genCls = cellCls(i, "last_ts"); // "Generieren" hat keine eigene Spalte -> Fiber/Team/Jahr markieren
     return `<tr${rowCls}>
@@ -143,6 +150,7 @@ export async function onRequestGet({ request, env }) {
       <td${cellCls(i, "last_ics_ts")}><b>${esc(r.ics_count ?? 0)}</b><div class="sub">${esc(lastIcs)}</div></td>
       <td${cellCls(i, "last_pdfv1_ts")}><b>${esc(r.pdfv1_count ?? 0)}</b><div class="sub">${esc(lastP1)}</div></td>
       <td${cellCls(i, "last_pdfv2_ts")}><b>${esc(r.pdfv2_count ?? 0)}</b><div class="sub">${esc(lastP2)}</div></td>
+      <td${cellCls(i, "last_pdfv3_ts")}><b>${esc(r.pdfv3_count ?? 0)}</b><div class="sub">${esc(lastP3)}</div></td>
     </tr>`;
   }).join("");
 
@@ -152,7 +160,7 @@ export async function onRequestGet({ request, env }) {
     const evRes = await env.STATS_DB.prepare("SELECT ts, fiber, team, year, kind FROM stats_events ORDER BY id DESC LIMIT 5").all();
     events = evRes.results || [];
   } catch (_) { events = []; /* Tabelle gibt es erst nach der ersten Aktion */ }
-  const KIND_LABEL = { generate: "Generieren", ics: "ICS / Abo / RAW", pdfv1: "PDF v1", pdfv2: "PDF v2" };
+  const KIND_LABEL = { generate: "Generieren", ics: "ICS / Abo / RAW", pdfv1: "PDF v1", pdfv2: "PDF v2", pdfv3: "PDF v3" };
   const eventsBody = events.map((e, i) => `<tr${i === 0 ? ' class="latest-row"' : ""}>
       <td>${esc(fmtBerlin(e.ts))}</td>
       <td>${esc(KIND_LABEL[e.kind] || e.kind)}</td>
@@ -193,8 +201,8 @@ export async function onRequestGet({ request, env }) {
   .tw{overflow-x:auto}
   @media (max-width:520px){
     body{margin:14px}
-    th,td{padding:6px 5px;font-size:12px}
-    .sub{font-size:10px;margin-top:3px}
+    th,td{padding:5px 3px;font-size:11px}
+    .sub{font-size:9px;margin-top:2px}
     .latest{font-size:13px}
     .recent-h{font-size:15px}
   }
@@ -242,10 +250,11 @@ export async function onRequestGet({ request, env }) {
         <th>ICS</th>
         <th>PDF v1</th>
         <th>PDF v2</th>
+        <th>PDF v3</th>
       </tr>
     </thead>
     <tbody>
-      ${body || '<tr><td colspan="6">Noch keine Daten.</td></tr>'}
+      ${body || '<tr><td colspan="7">Noch keine Daten.</td></tr>'}
     </tbody>
   </table>
   </div>
