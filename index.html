@@ -315,6 +315,15 @@
   .printPreviewWrap > button.secondary:first-child{font-size:12.5px;padding-left:10px;padding-right:10px}
 }
 
+
+/* Desktop: "Generieren" in eigener Zeile, die drei Jahresplan-Knöpfe gleich breit nebeneinander.
+   Nur ab 821px Breite – Handy-Ansicht bleibt unverändert. */
+@media (min-width:821px){
+  .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  #btnGenerate{grid-column:1 / -1;justify-content:center}
+  .actions .printPreviewWrap{display:flex;min-width:0}
+  .actions .printPreviewWrap > button.secondary:first-child{flex:1;min-width:0;justify-content:center;text-align:center;font-size:15px;padding:12px 10px}
+}
 </style>
 
 </head>
