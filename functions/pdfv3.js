@@ -273,7 +273,7 @@ export async function onRequestGet({ request, env }) {
     if (!nostat) await statsInc(env?.STATS_DB, { fiber, team, year, kind: "pdfv3" });
   } catch (_) { /* Statistik darf das PDF nie verhindern */ }
 
-  const filename = `schichtplan-${year}-fiber${fiber}-p${team}-v3.pdf`;
+  const filename = `Schichtplan-Fiber${fiber}-P${team}-${year}-v3.pdf`;
   const isDownload = (dl === "1");
   return new Response(pdfBytes, {
     headers: {
