@@ -294,21 +294,22 @@
 /* Handys (z.B. 6,1 Zoll = 393px Breite): Die senkrechten Abstände wachsen ab 659px Bildschirmhöhe
    (dvh) mit und sind nach oben begrenzt; darunter gilt die kompakte Größe. Dadurch füllt die Seite
    in der App den Bildschirm besser, im Browser (weniger Höhe) bleibt sie kompakt. Die Auswahlfelder
-   behalten 16px Schrift, sonst zoomt iOS beim Antippen in die Seite hinein. */
+   behalten 16px Schrift, sonst zoomt iOS beim Antippen in die Seite hinein.
+   (Abstände sind auf drei PDF-Knöpfe abgestimmt.) */
 @media (max-width:430px){
-  .wrap{margin:24px auto 18px;margin-top:clamp(24px,calc(24px + (100dvh - 659px) * 0.06),36px)}
-  h1{margin-bottom:14px;margin-bottom:clamp(14px,calc(14px + (100dvh - 659px) * 0.02),20px)}
-  .subtitle{margin-top:-8px;margin-bottom:16px;margin-bottom:clamp(16px,calc(16px + (100dvh - 659px) * 0.06),28px)}
-  .card{padding:18px;padding:clamp(18px,calc(18px + (100dvh - 659px) * 0.04),28px) 18px}
-  .grid{gap:12px;gap:clamp(12px,calc(12px + (100dvh - 659px) * 0.04),22px)}
-  label{font-size:15px;margin-bottom:6px;margin-bottom:clamp(6px,calc(6px + (100dvh - 659px) * 0.02),10px)}
-  select{padding:12px;padding:clamp(12px,calc(12px + (100dvh - 659px) * 0.02),17px) 12px}
-  .hint{margin-top:8px;margin-top:clamp(8px,calc(8px + (100dvh - 659px) * 0.02),13px)}
-  .actions{margin-top:14px;gap:10px;margin-top:clamp(14px,calc(14px + (100dvh - 659px) * 0.06),26px);gap:clamp(10px,calc(10px + (100dvh - 659px) * 0.04),18px)}
+  .wrap{margin:16px auto 18px;margin-top:clamp(16px,calc(16px + (100dvh - 659px) * 0.06),28px)}
+  h1{margin-bottom:10px;margin-bottom:clamp(10px,calc(10px + (100dvh - 659px) * 0.02),16px)}
+  .subtitle{margin-top:-8px;margin-bottom:12px;margin-bottom:clamp(12px,calc(12px + (100dvh - 659px) * 0.06),24px)}
+  .card{padding:14px;padding:clamp(14px,calc(14px + (100dvh - 659px) * 0.04),24px) 18px}
+  .grid{gap:10px;gap:clamp(10px,calc(10px + (100dvh - 659px) * 0.04),20px)}
+  label{font-size:15px;margin-bottom:4px;margin-bottom:clamp(4px,calc(4px + (100dvh - 659px) * 0.02),8px)}
+  select{padding:10px;padding:clamp(10px,calc(10px + (100dvh - 659px) * 0.02),15px) 12px}
+  .hint{margin-top:6px;margin-top:clamp(6px,calc(6px + (100dvh - 659px) * 0.02),11px)}
+  .actions{margin-top:12px;gap:8px;margin-top:clamp(12px,calc(12px + (100dvh - 659px) * 0.06),24px);gap:clamp(8px,calc(8px + (100dvh - 659px) * 0.04),16px)}
   button.primary{padding:12px 16px;padding:clamp(12px,calc(12px + (100dvh - 659px) * 0.03),18px) 16px}
   .printPreviewWrap > button.secondary:first-child{font-size:14.5px;padding:12px 12px;padding:clamp(12px,calc(12px + (100dvh - 659px) * 0.02),17px) 12px}
-  .faqWrap{margin-top:18px;margin-top:clamp(18px,calc(18px + (100dvh - 659px) * 0.06),32px)}
-  .coffeeWrap{margin-top:14px;margin-top:clamp(14px,calc(14px + (100dvh - 659px) * 0.04),24px)}
+  .faqWrap{margin-top:14px;margin-top:clamp(14px,calc(14px + (100dvh - 659px) * 0.06),28px)}
+  .coffeeWrap{margin-top:10px;margin-top:clamp(10px,calc(10px + (100dvh - 659px) * 0.04),20px)}
 }
 @media (max-width:380px){
   .printPreviewWrap > button.secondary:first-child{font-size:12.5px;padding-left:10px;padding-right:10px}
@@ -371,6 +372,11 @@
     <div class="printPreviewWrap">
       <button id="btnPrintV2" class="secondary" disabled>Jahresplan Monate nebeneinander</button>
       <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v2')" aria-label="Vorschau Jahresplan Monate nebeneinander" title="Vorschau anzeigen">👁</button>
+    </div>
+
+    <div class="printPreviewWrap">
+      <button id="btnPrintV3" class="secondary" disabled>Jahresplan Quartale</button>
+      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v3')" aria-label="Vorschau Jahresplan Quartale" title="Vorschau anzeigen">👁</button>
     </div>
   </div>
 
@@ -491,6 +497,7 @@
   const btnGenerate = document.getElementById('btnGenerate');
   const btnPrintV1  = document.getElementById('btnPrintV1');
   const btnPrintV2  = document.getElementById('btnPrintV2');
+  const btnPrintV3  = document.getElementById('btnPrintV3');
 
   const errEl   = document.getElementById('err');
   const outEl   = document.getElementById('out');
@@ -611,6 +618,7 @@
     btnGenerate.disabled = !ok;
     btnPrintV1.disabled  = !ok || !hasGenerated;
     btnPrintV2.disabled  = !ok || !hasGenerated;
+    btnPrintV3.disabled  = !ok || !hasGenerated;
   }
 
   let hasGenerated = false;
@@ -667,6 +675,7 @@
 
   btnPrintV1.addEventListener('click', () => { trackEvent('pdfv1'); openPrint('pdfv1'); });
   btnPrintV2.addEventListener('click', () => { trackEvent('pdfv2'); openPrint('pdfv2'); });
+  btnPrintV3.addEventListener('click', () => { trackEvent('pdfv3'); openPrint('pdfv3'); });
 
   btnGenerate.addEventListener('click', async () => {
     setError('');
@@ -833,6 +842,10 @@
       title.textContent = "Vorschau: Jahresplan Monate untereinander";
       img.src = "/pdfv1_preview.png";
       img.alt = "Vorschau Jahresplan Monate untereinander";
+    } else if(type === "v3"){
+      title.textContent = "Vorschau: Jahresplan Quartale";
+      img.src = "/pdfv3_preview.png";
+      img.alt = "Vorschau Jahresplan Quartale";
     } else {
       title.textContent = "Vorschau: Jahresplan Monate nebeneinander";
       img.src = "/pdfv2_preview.png";

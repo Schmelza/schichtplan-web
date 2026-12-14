@@ -67,7 +67,7 @@
 (function(){
   var q = new URLSearchParams(location.search);
   var t = q.get('t');
-  var NAMES = { pdfv1: 'Jahresplan Monate untereinander', pdfv2: 'Jahresplan Monate nebeneinander' };
+  var NAMES = { pdfv1: 'Jahresplan Monate untereinander', pdfv2: 'Jahresplan Monate nebeneinander', pdfv3: 'Jahresplan Quartale' };
   function num(k){ var v = q.get(k); return /^\d{1,4}$/.test(v || '') ? v : null; }
   var fiber = num('fiber'), team = num('team'), year = num('year');
   // Nur gültige Abteilungen/Teams (wie auf dem Server): Fiber 1-2, Team 1-4
@@ -136,7 +136,7 @@
   if (isIOS){
     saveEl.hidden = true;
     printEl.hidden = true;
-    var fname = 'Schichtplan-' + year + '-Fiber' + fiber + '-P' + team + '-' + (t === 'pdfv1' ? 'v1' : 'v2') + '.pdf';
+    var fname = 'Schichtplan-' + year + '-Fiber' + fiber + '-P' + team + '-' + (t === 'pdfv1' ? 'v1' : t === 'pdfv2' ? 'v2' : 'v3') + '.pdf';
     var trackUrl = '/track?event=' + t + '&fiber=' + fiber + '&team=' + team + '&year=' + year;
     var track = function(){
       try {
