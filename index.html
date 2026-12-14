@@ -374,18 +374,18 @@
     <button id="btnGenerate" class="primary" disabled>Generieren</button>
 
     <div class="printPreviewWrap">
-      <button id="btnPrintV1" class="secondary" disabled>Jahresplan Monate untereinander</button>
-      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v1')" aria-label="Vorschau Jahresplan Monate untereinander" title="Vorschau anzeigen">👁</button>
+      <button id="btnPrintV1" class="secondary" disabled>Jahresplan Variante 1</button>
+      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v1')" aria-label="Vorschau Jahresplan Variante 1" title="Vorschau anzeigen">👁</button>
     </div>
 
     <div class="printPreviewWrap">
-      <button id="btnPrintV2" class="secondary" disabled>Jahresplan Monate nebeneinander</button>
-      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v2')" aria-label="Vorschau Jahresplan Monate nebeneinander" title="Vorschau anzeigen">👁</button>
+      <button id="btnPrintV2" class="secondary" disabled>Jahresplan Variante 2</button>
+      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v2')" aria-label="Vorschau Jahresplan Variante 2" title="Vorschau anzeigen">👁</button>
     </div>
 
     <div class="printPreviewWrap">
-      <button id="btnPrintV3" class="secondary" disabled>Jahresplan Quartale</button>
-      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v3')" aria-label="Vorschau Jahresplan Quartale" title="Vorschau anzeigen">👁</button>
+      <button id="btnPrintV3" class="secondary" disabled>Jahresplan Variante 3</button>
+      <button type="button" class="previewEye" onclick="showPdfPreview(event, 'v3')" aria-label="Vorschau Jahresplan Variante 3" title="Vorschau anzeigen">👁</button>
     </div>
   </div>
 
@@ -848,17 +848,17 @@
     }
 
     if(type === "v1"){
-      title.textContent = "Vorschau: Jahresplan Monate untereinander";
+      title.textContent = "Vorschau: Variante 1 – Monate untereinander";
       img.src = "/pdfv1_preview.png";
-      img.alt = "Vorschau Jahresplan Monate untereinander";
+      img.alt = "Vorschau Variante 1 – Monate untereinander";
     } else if(type === "v3"){
-      title.textContent = "Vorschau: Jahresplan Quartale";
+      title.textContent = "Vorschau: Variante 3 – Quartale";
       img.src = "/pdfv3_preview.png";
-      img.alt = "Vorschau Jahresplan Quartale";
+      img.alt = "Vorschau Variante 3 – Quartale";
     } else {
-      title.textContent = "Vorschau: Jahresplan Monate nebeneinander";
+      title.textContent = "Vorschau: Variante 2 – Monate nebeneinander";
       img.src = "/pdfv2_preview.png";
-      img.alt = "Vorschau Jahresplan Monate nebeneinander";
+      img.alt = "Vorschau Variante 2 – Monate nebeneinander";
     }
 
     overlay.setAttribute("data-preview", type);
