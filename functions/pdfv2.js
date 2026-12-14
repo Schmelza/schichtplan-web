@@ -351,7 +351,7 @@ restore();
     }
   });
 
-  const filename = `schichtplan-${year}-fiber${fiber}-p${team}-v2.pdf`;
+  const filename = `Schichtplan-Fiber${fiber}-P${team}-${year}-v2.pdf`;
 
   // ---- Stats (D1): PDF v2 opened / downloaded ----
   try {
